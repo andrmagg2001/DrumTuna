@@ -43,6 +43,8 @@ endif()
 juce_add_plugin(DrumTuna
     PRODUCT_NAME "DrumTuna"
     COMPANY_NAME "DrumTuna"
+    COMPANY_WEBSITE "https://github.com/andrmagg2001/DrumTuna"
+    COMPANY_COPYRIGHT "Free software under the GNU AGPL v3 or later"
     BUNDLE_ID "com.drumtuna.drumtuna"
     PLUGIN_MANUFACTURER_CODE Dtna
     PLUGIN_CODE Dtun

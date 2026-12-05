@@ -1,0 +1,69 @@
+name: Wrong reading
+description: "DrumTuna reads the wrong note, jumps around or misses strikes on a real drum."
+labels: ["accuracy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Real recordings are what improve DrumTuna most. Please attach one: the [recording protocol](https://github.com/andrmagg2001/DrumTuna/blob/main/docs/recording-protocol.md) explains how in two minutes.
+  - type: dropdown
+    id: drum
+    attributes:
+      label: Drum
+      options:
+        - Kick
+        - Snare
+        - Rack tom
+        - Floor tom
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: drum-details
+    attributes:
+      label: Size and heads
+      placeholder: "10 x 7 rack tom, coated batter, clear resonant"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Strike
+        - Lugs
+    validations:
+      required: true
+  - type: input
+    id: reading
+    attributes:
+      label: What DrumTuna showed
+      placeholder: "D3 +4 cents, 147.3 Hz, sometimes A3"
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: What you expected, and how you know
+      placeholder: "A phone tuner reads 150 Hz; the spectrum peak in Sonic Visualiser is 149.8 Hz"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Mic, room and setup
+      placeholder: "Dynamic mic 3 cm above the batter head, resonant head muted with a towel, 3 x 4 m room"
+    validations:
+      required: true
+  - type: textarea
+    id: recording
+    attributes:
+      label: Recording
+      description: "Drag a zipped WAV here: 5 to 10 strikes, 48 kHz, 24-bit, no processing. GitHub accepts files up to 25 MB. By attaching it, you agree that it may be kept in the repository as a test clip under the project's licence."
+  - type: input
+    id: version
+    attributes:
+      label: DrumTuna version, format and host
+      placeholder: "0.1.0, AU in Logic Pro 11.2"
+    validations:
+      required: true

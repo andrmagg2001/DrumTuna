@@ -28,12 +28,14 @@ The first complete version: engine, plugin, interface and installer.
   - a kit map with seven drums and their targets;
   - settings for the drum, averaging, lugs, threshold, input channel, reference A4 and note names;
   - clipped strikes shown and never counted, a "No input" status, keyboard and screen reader support;
-  - a demo mode with simulated strikes for working in a browser.
+  - a demo mode with simulated strikes for working in a browser, published as a [live demo](https://andrmagg2001.github.io/DrumTuna/) that also fits a phone.
 - **Tools:** `analyze_wav` runs the engine on a WAV file; `synth_report` measures accuracy on synthetic strikes ([report](docs/reports/engine-accuracy.md)).
 - **Tests:** engine unit tests on synthetic drums, plugin tests that drive the processor like a host, and an editor check in the real WebKit view. pluginval at strictness 10 and auval pass; the tests also run clean under AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer (`asan` and `tsan` presets).
 - **Security:** the built page carries a Content Security Policy and the editor only navigates to its own files.
-- **Installer:** `packaging/build_pkg.sh` builds a `.pkg` with optional Developer ID signing and notarization.
+- **Installer:** `packaging/build_pkg.sh` builds a `.pkg` with optional Developer ID signing and notarization. It shows the licence and the notices of every third-party library inside the plugin.
 - **AAX:** builds with `-DDRUMTUNA_BUILD_AAX=ON`, unsigned and not in the installer.
+- **Licence:** DrumTuna is free software under the GNU AGPL v3 or later.
+- **Project:** continuous integration on GitHub Actions (engine, plugin, sanitizers, pluginval, interface); a release workflow that builds the installer for every version tag, signed and notarized when the Developer ID secrets are set; a contributor guide, code of conduct, security policy, citation file and issue forms.
 
 ### Known limitations
 

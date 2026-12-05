@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.woff2 binary
+*.zip binary
+
+# Vendored libraries stay out of the language statistics.
+engine/third_party/** linguist-vendored
+engine/tests/third_party/** linguist-vendored
+tools/third_party/** linguist-vendored
+
+# Pages that only render images for the docs and the installer.
+docs/images/*.html linguist-documentation
+packaging/icon/*.html linguist-documentation
+
+ui/package-lock.json linguist-generated

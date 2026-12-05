@@ -1,0 +1,66 @@
+name: Bug report
+description: "Something doesn't work: a crash, a problem in a host, a display that's wrong."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. If a reading is off on a real drum, use **Wrong reading** instead: it asks for the details that help most.
+  - type: input
+    id: version
+    attributes:
+      label: DrumTuna version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options:
+        - VST3
+        - Audio Unit
+        - Standalone app
+        - AAX (built from source)
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and its version
+      placeholder: "Logic Pro 11.2, Reaper 7.30, or Standalone"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 15.5 on a MacBook Pro with M2"
+    validations:
+      required: true
+  - type: input
+    id: audio
+    attributes:
+      label: Sample rate and buffer size
+      placeholder: "48 kHz, 256 samples"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Insert DrumTuna on a mono track
+        2. Open the editor
+        3. …
+  - type: textarea
+    id: log
+    attributes:
+      label: Crash report
+      description: "For a crash, paste the report from Console › Crash Reports. The thread that crashed is enough."
+      render: text
