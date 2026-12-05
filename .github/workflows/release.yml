@@ -103,7 +103,7 @@ jobs:
           cd build/package
           shasum -a 256 "DrumTuna-$VERSION.pkg" > SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: DrumTuna-${{ steps.version.outputs.version }}
           path: |
