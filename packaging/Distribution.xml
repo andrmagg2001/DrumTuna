@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>DrumTuna</title>
+    <welcome file="welcome.txt" mime-type="text/plain"/>
+    <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="12.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="vst3"/>
+        <line choice="au"/>
+        <line choice="standalone"/>
+    </choices-outline>
+    <choice id="vst3" title="VST3 plugin" description="For Ableton Live, Reaper, Cubase, Bitwig, Studio One, FL Studio and other VST3 hosts.">
+        <pkg-ref id="com.drumtuna.drumtuna.vst3"/>
+    </choice>
+    <choice id="au" title="Audio Unit plugin" description="For Logic Pro, GarageBand and other Audio Unit hosts.">
+        <pkg-ref id="com.drumtuna.drumtuna.au"/>
+    </choice>
+    <choice id="standalone" title="Standalone app" description="Tune with any audio interface, without a DAW.">
+        <pkg-ref id="com.drumtuna.drumtuna.app"/>
+    </choice>
+    <pkg-ref id="com.drumtuna.drumtuna.vst3">vst3.pkg</pkg-ref>
+    <pkg-ref id="com.drumtuna.drumtuna.au">au.pkg</pkg-ref>
+    <pkg-ref id="com.drumtuna.drumtuna.app">app.pkg</pkg-ref>
+</installer-gui-script>
