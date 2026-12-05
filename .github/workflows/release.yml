@@ -1,0 +1,148 @@
+name: Release
+
+# A version tag (v0.1.0) builds and tests the plugin, builds the installer and opens a draft
+# release with it. The installer is signed and notarized when the Developer ID secrets are set
+# (see CONTRIBUTING.md), and unsigned otherwise. Run it by hand to get the installer as an
+# artifact without a release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    name: Installer
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      SIGNING: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 != '' && secrets.DEVELOPER_ID_INSTALLER_P12 != '' }}
+      NOTARIZING: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 != '' && secrets.NOTARY_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Check the version
+        id: version
+        run: |
+          version=$(sed -n 's/^project(DrumTuna VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          header=engine/include/drumtuna/Version.h
+          engine=$(sed -n 's/.*versionMajor = \([0-9]*\);.*/\1/p' $header).$(sed -n 's/.*versionMinor = \([0-9]*\);.*/\1/p' $header).$(sed -n 's/.*versionPatch = \([0-9]*\);.*/\1/p' $header)
+          interface=$(node -p "require('./ui/package.json').version")
+          for other in "$engine" "$interface"; do
+            if [ "$other" != "$version" ]; then
+              echo "::error::CMakeLists.txt says $version, Version.h says $engine, ui/package.json says $interface"
+              exit 1
+            fi
+          done
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Import the Developer ID certificates
+        if: env.SIGNING == 'true'
+        env:
+          APPLICATION_P12: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 }}
+          INSTALLER_P12: ${{ secrets.DEVELOPER_ID_INSTALLER_P12 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_API_ISSUER: ${{ secrets.NOTARY_API_ISSUER }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$APPLICATION_P12" | base64 --decode > "$RUNNER_TEMP/application.p12"
+          echo "$INSTALLER_P12" | base64 --decode > "$RUNNER_TEMP/installer.p12"
+          security import "$RUNNER_TEMP/application.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security import "$RUNNER_TEMP/installer.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/productsign
+          rm "$RUNNER_TEMP/application.p12" "$RUNNER_TEMP/installer.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          if [ "$NOTARIZING" = true ]; then
+            echo "$NOTARY_API_KEY" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+            xcrun notarytool store-credentials drumtuna-notary --key "$RUNNER_TEMP/notary.p8" \
+              --key-id "$NOTARY_API_KEY_ID" --issuer "$NOTARY_API_ISSUER" --keychain "$keychain"
+            rm "$RUNNER_TEMP/notary.p8"
+          fi
+          echo "DRUMTUNA_NOTARY_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+      - name: Build and test
+        run: |
+          hardened=OFF
+          if [ "$SIGNING" = true ]; then hardened=ON; fi
+          cmake --preset plugin-release -DDRUMTUNA_HARDENED_RUNTIME=$hardened -DDRUMTUNA_INSTALL_AFTER_BUILD=OFF
+          cmake --build --preset plugin-release
+          ctest --preset plugin-release
+
+      - name: Build the installer
+        env:
+          APP_IDENTITY: ${{ secrets.DEVELOPER_ID_APPLICATION }}
+          INSTALLER_IDENTITY: ${{ secrets.DEVELOPER_ID_INSTALLER }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          args=()
+          if [ "$SIGNING" = true ]; then
+            args+=(--app-identity "$APP_IDENTITY" --installer-identity "$INSTALLER_IDENTITY")
+            if [ "$NOTARIZING" = true ]; then args+=(--notary-profile drumtuna-notary); fi
+          fi
+          packaging/build_pkg.sh "${args[@]}"
+          cd build/package
+          shasum -a 256 "DrumTuna-$VERSION.pkg" > SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DrumTuna-${{ steps.version.outputs.version }}
+          path: |
+            build/package/DrumTuna-*.pkg
+            build/package/SHA256SUMS.txt
+
+      - name: Draft the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            echo "## Install"
+            echo
+            echo "Download \`DrumTuna-$VERSION.pkg\` below, open it and follow the installer: the VST3 goes to \`/Library/Audio/Plug-Ins/VST3\`, the Audio Unit to \`/Library/Audio/Plug-Ins/Components\` and the app to \`/Applications\`. Rescan plugins in your DAW if it doesn't find DrumTuna."
+            echo
+            if [ "$NOTARIZING" != true ]; then
+              echo "> [!NOTE]"
+              echo "> This installer is not notarized yet, so macOS blocks it the first time. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**."
+              echo
+            fi
+            echo "SHA-256 of the installer:"
+            echo
+            echo '```'
+            cat build/package/SHA256SUMS.txt
+            echo '```'
+            echo
+            echo "## Changes"
+            awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## \[/ { found = 0 } found' CHANGELOG.md
+            echo
+            echo "## Source"
+            echo
+            echo "DrumTuna is free software under the GNU AGPL v3 or later. The source of this exact version is attached below and tagged \`$GITHUB_REF_NAME\`."
+          } > "$notes"
+          gh release create "$GITHUB_REF_NAME" --draft --title "DrumTuna $VERSION" --notes-file "$notes" \
+            "build/package/DrumTuna-$VERSION.pkg" build/package/SHA256SUMS.txt
+
+      - name: Remove the keychain
+        if: always() && env.SIGNING == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

@@ -198,6 +198,9 @@ Native selects and range sliders, themed: ground fill, seam border, a tape-colou
 ### Navigation
 The Strike/Lugs segmented control in the bar; the settings button swaps the side panel for settings, inline, with no modal.
 
+### The demo bar (browser only)
+In a browser, outside the plugin, a 3rem strip along the bottom on the panel fill with a seam on top: "Live demo" in caps, a one-line note that the strikes are simulated (it truncates before anything else does), the situation select and a tape "Get DrumTuna" button leading to the project. The app above it gives up the same height. On a phone held upright the page is laid out at 640px, the plugin's minimum width, and scaled to fit. Inside the plugin none of this exists.
+
 ### The kit map (signature)
 The kit seen from above, drummer at the bottom: kick, snare, three toms, two floors as circles sized like the drums. Each drum wears tape with its name, shows its note and cents inside, and its target below in ballpoint. Unmeasured drums are dashed. The armed drum is circled in grease pencil. Clicking a drum arms it.
 

@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /ui
+    schedule:
+      interval: monthly
+    groups:
+      interface:
+        patterns: ["*"]
+    ignore:
+      # The JavaScript bridge must match the JUCE version in cmake/Juce.cmake: update both together.
+      - dependency-name: "@juce-framework/webview"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

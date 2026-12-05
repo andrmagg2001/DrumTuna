@@ -1,3 +1,5 @@
 DrumTuna measures the pitch of a drum head from a strike: the note and cents, how even each lug is, and the notes your toms should take.
 
 The installer puts the VST3 plugin in /Library/Audio/Plug-Ins/VST3, the Audio Unit in /Library/Audio/Plug-Ins/Components and the app in /Applications. You can leave out any of them with Customize.
+
+DrumTuna is free software under the GNU Affero General Public License, version 3 or later. Source code, help and updates: https://github.com/andrmagg2001/DrumTuna

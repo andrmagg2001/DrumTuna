@@ -1,0 +1,57 @@
+name: Live demo
+
+# Publishes the interface, running on its simulated backend, to GitHub Pages.
+# Needs Pages enabled once with "GitHub Actions" as the source (Settings › Pages).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ui/**"
+      - "docs/images/social-preview.png"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build
+        working-directory: ui
+        env:
+          DRUMTUNA_PAGES_URL: ${{ steps.pages.outputs.base_url }}/
+        run: |
+          npm ci
+          npm run build
+          cp ../docs/images/social-preview.png dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ui/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

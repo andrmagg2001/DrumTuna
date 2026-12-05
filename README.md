@@ -7,7 +7,12 @@
 **A tuner that understands drums.**
 
 Strike a tom and read its note, to the cent. Go round the lugs and even out the head.<br>
-Plan the intervals across your whole kit. VST3, AU and Standalone for macOS.
+Plan the intervals across your whole kit. Free and open source: VST3, AU and Standalone for macOS.
+
+[![CI](https://github.com/andrmagg2001/DrumTuna/actions/workflows/ci.yml/badge.svg)](https://github.com/andrmagg2001/DrumTuna/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/andrmagg2001/DrumTuna?include_prereleases&sort=semver&label=release)](https://github.com/andrmagg2001/DrumTuna/releases)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-86a0ff)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live%20demo-try%20it%20in%20your%20browser-e6dbbf)](https://andrmagg2001.github.io/DrumTuna/)
 
 [![macOS 12+](https://img.shields.io/badge/macOS-12%2B-000000?logo=apple&logoColor=white)](#requirements)
 [![Universal binary](https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-4a4a4a)](#requirements)
@@ -17,15 +22,14 @@ Plan the intervals across your whole kit. VST3, AU and Standalone for macOS.
 [![auval](https://img.shields.io/badge/auval-passed-2ea44f)](#quality-checks)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)](#build-from-source)
 [![JUCE](https://img.shields.io/badge/JUCE-9.0.4-8DC63F)](https://juce.com)
-[![Release](https://img.shields.io/github/v/release/andrmagg2001/DrumTuna?include_prereleases&sort=semver&label=release)](https://github.com/andrmagg2001/DrumTuna/releases)
 
-[Install](#install) · [Use it](#use-it) · [How it works](#how-it-works) · [Accuracy](#accuracy) · [Build](#build-from-source) · [FAQ](#faq)
+[Live demo](https://andrmagg2001.github.io/DrumTuna/) · [Install](#install) · [Use it](#use-it) · [How it works](#how-it-works) · [Accuracy](#accuracy) · [Build](#build-from-source) · [Contribute](#contribute) · [FAQ](#faq)
 
 <br>
 
 <img src="docs/images/tuner.gif" alt="DrumTuna in Strike mode reading a rack tom as D3, 4 cents sharp, averaged over four strikes, next to a map of the whole kit with tom targets" width="880">
 
-<sub>Captured from DrumTuna's built-in demo mode, which plays simulated strikes.</sub>
+<sub>Captured from DrumTuna's built-in demo mode, which plays simulated strikes. <a href="https://andrmagg2001.github.io/DrumTuna/"><b>Try it in your browser</b></a>.</sub>
 
 </div>
 
@@ -68,7 +72,7 @@ DrumTuna is built for exactly this signal. It waits for the strike, skips the at
 
 ## Install
 
-1. Download `DrumTuna-0.1.0.pkg` from [Releases](https://github.com/andrmagg2001/DrumTuna/releases), or [build it yourself](#build-from-source).
+1. Download `DrumTuna-0.1.0.pkg` from [Releases](https://github.com/andrmagg2001/DrumTuna/releases), or [build it yourself](#build-from-source). The release notes give its SHA-256 if you want to check the download.
 2. Open it and follow the installer. **Customize** lets you leave out any of the three parts:
 
    | Part | Installed to |
@@ -163,6 +167,7 @@ Everything is saved with your DAW project, including the measured kit. None of i
 - Plugin tests drive the processor like a host would: every bus layout, bit-exact pass-through, analysis at 44.1 to 192 kHz, input selection, saving and restoring state.
 - Engine and plugin tests also run clean under AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer.
 - An editor check opens the real interface in WebKit, plays strikes into it and checks what it shows.
+- Every push and pull request runs on [GitHub Actions](https://github.com/andrmagg2001/DrumTuna/actions/workflows/ci.yml): the engine in Release and under ThreadSanitizer, the plugin in Release and under AddressSanitizer, pluginval on both formats (without its editor tests, which need a screen), and the interface build.
 - Hands-on checks in each DAW are tracked in [docs/host-test-matrix.md](docs/host-test-matrix.md).
 
 ## How it works
@@ -291,7 +296,7 @@ ctest --preset dev
 cd ui && npm ci && npm run dev
 ```
 
-Open `http://localhost:5173/` and pick a situation from the menu in the corner, or go straight to `?demo=strike`, `?demo=lugs`, `?demo=first`, `?demo=clip` or `?demo=quiet`.
+Open `http://localhost:5173/` and pick a situation from the bar at the bottom, or go straight to `?demo=strike`, `?demo=lugs`, `?demo=first`, `?demo=clip` or `?demo=quiet` for a bare page. The same build is published as the [live demo](https://andrmagg2001.github.io/DrumTuna/) on every change to the interface.
 
 **The interface inside the plugin, with live reload.** Configure with `-DDRUMTUNA_UI_DEV_SERVER=ON` and keep `npm run dev` running. The messages between page and plugin are documented in [docs/ui-contract.md](docs/ui-contract.md).
 
@@ -311,6 +316,7 @@ build/release/tools/analyze_wav lugs.wav --drum snare --mode lugs --lugs 10 --cs
 
 ```
 .
+├── .github/                CI, live demo, releases, issue forms
 ├── engine/
 │   ├── include/drumtuna/   analysis engine, header-only C++20
 │   ├── tests/              unit tests and the synthetic drum generator
@@ -323,13 +329,21 @@ build/release/tools/analyze_wav lugs.wav --drum snare --mode lugs --lugs 10 --cs
 ├── packaging/              installer script, icon, entitlements
 ├── docs/                   accuracy report, interface contract, recording protocol
 ├── cmake/                  JUCE download
+├── CONTRIBUTING.md         how to help, build, test and release
 ├── DESIGN.md               design system of the interface
+├── LICENSE                 GNU AGPL v3
 └── THIRD_PARTY.md          dependencies and their licences
 ```
 
 </details>
 
 ## FAQ
+
+<details>
+<summary><b>Is it free?</b></summary>
+
+Yes. DrumTuna is free and open source under the GNU AGPL v3 (or later): use it on every machine and in every session you like, read the code, change it. If you share a changed version, share its source too.
+</details>
 
 <details>
 <summary><b>Does DrumTuna change my sound?</b></summary>
@@ -384,7 +398,7 @@ Clipping flattens the top of the waveform and adds frequencies the drum never ma
 - [x] Engine: strike detection, membrane-aware pitch, glide correction, robust averaging
 - [x] Lug mode, kit map with interval targets, presets
 - [x] VST3, AU and Standalone, universal binary, installer
-- [ ] Validation on real recordings of a full kit
+- [ ] Validation on real recordings of a full kit ([you can help](#contribute))
 - [ ] Hands-on checks in every major DAW
 - [ ] Signed and notarized release
 - [ ] Windows VST3
@@ -392,9 +406,19 @@ Clipping flattens the top of the waveform and adds frequencies the drum never ma
 - [ ] MIDI or OSC output of the readings
 - [ ] Help with the batter and resonant head relationship
 
+## Contribute
+
+The most useful help needs no code at all.
+
+- **Record your drums.** DrumTuna is proven on synthetic strikes; real kits, rooms and mics are the next test. Record a few strikes with the [recording protocol](docs/recording-protocol.md) and attach them to a [Wrong reading](https://github.com/andrmagg2001/DrumTuna/issues/new?template=wrong_reading.yml) issue, above all when the reading is off.
+- **Tell us about your DAW.** A [bug report](https://github.com/andrmagg2001/DrumTuna/issues/new?template=bug_report.yml) when something breaks, a line in [Discussions](https://github.com/andrmagg2001/DrumTuna/discussions) when it works.
+- **Write code.** Windows, AAX, MIDI output and more are on the [roadmap](#roadmap). [CONTRIBUTING.md](CONTRIBUTING.md) covers the build, the tests and the rules of the audio thread.
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues go through the [security policy](SECURITY.md).
+
 ## License
 
-No license has been chosen yet, so all rights are reserved for now. DrumTuna is built on [JUCE](https://juce.com), which is available under the AGPLv3 or a commercial licence. Every dependency and its licence is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+DrumTuna is free software: you can use, study, share and change it under the terms of the [GNU Affero General Public License, version 3 or later](LICENSE). It is built on [JUCE](https://juce.com), used under the AGPLv3. Every dependency and its licence is listed in [THIRD_PARTY.md](THIRD_PARTY.md), and the installer shows their notices.
 
 ## Credits
 

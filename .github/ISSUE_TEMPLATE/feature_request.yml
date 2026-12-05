@@ -1,0 +1,22 @@
+name: Feature request
+description: "An idea that would make tuning easier."
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation at the kit or in the studio, not the feature yet.
+      placeholder: "I tune the resonant head of each tom a fourth above the batter, and I have to work out every note myself."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?

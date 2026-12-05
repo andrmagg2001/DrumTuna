@@ -2,6 +2,7 @@
 <installer-gui-script minSpecVersion="2">
     <title>DrumTuna</title>
     <welcome file="welcome.txt" mime-type="text/plain"/>
+    <license file="license.txt" mime-type="text/plain"/>
     <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
     <volume-check>
         <allowed-os-versions>

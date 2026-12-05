@@ -1055,6 +1055,41 @@ button {
   outline-offset: 4px;
 }
 
+/* ---------- Live demo in a browser (never inside the plugin) ---------- */
+
+.has-demo-bar .app {
+  height: calc(100vh - 3rem);
+  height: calc(100dvh - 3rem);
+}
+
+.demo-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3rem;
+  padding: 0 1rem 0 1.15rem;
+  background: var(--panel);
+  border-top: 1px solid var(--seam);
+}
+
+.demo-bar-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.857rem;
+  color: var(--ink-2);
+}
+
+.demo-bar a.text-button {
+  text-decoration: none;
+}
+
 /* ---------- Narrow and short windows ---------- */
 
 @media (max-width: 760px) {

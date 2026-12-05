@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use DrumTuna in research or teaching, please cite it as below."
+type: software
+title: "DrumTuna: a drum tuner built on the modes of a circular membrane"
+abstract: "DrumTuna measures the pitch of a drum head from a single strike. It detects the strike, skips the attack, finds the fundamental by matching peaks to the mode ratios of a circular membrane, corrects the pitch glide and averages strikes robustly. It runs as a VST3 and Audio Unit plugin and as a standalone app for macOS."
+authors:
+  - alias: andrmagg2001
+version: 0.1.0
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/andrmagg2001/DrumTuna"
+url: "https://andrmagg2001.github.io/DrumTuna/"
+keywords:
+  - drums
+  - drum tuning
+  - pitch detection
+  - membrane modes
+  - audio plugin
+  - VST3
+  - Audio Unit
+  - DSP

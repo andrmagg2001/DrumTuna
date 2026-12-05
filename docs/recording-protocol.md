@@ -1,39 +1,41 @@
-# Protocollo di registrazione
+# Recording protocol
 
-Serve a verificare il motore su colpi veri e a calibrare i preset. I file vanno in `recordings/`, che resta fuori da git.
+How to record a drum so that DrumTuna's analysis can be checked against it and its presets tuned. A recording made this way is the most useful thing you can attach to a [Wrong reading](https://github.com/andrmagg2001/DrumTuna/issues/new?template=wrong_reading.yml) issue. Recordings you keep for yourself go in `recordings/`, which git ignores.
 
 ## Setup
 
-- **Interfaccia:** 48 kHz, 24 bit. Air disattivato. Guadagno con picchi intorno a −12 dBFS, mai in clip. Phantom solo per microfoni a condensatore.
-- **Microfono:** dinamico se disponibile, 3–5 cm sopra la pelle e 3–5 cm dentro il cerchio, puntato sulla pelle. Stessa posizione per tutte le take; annotala.
-- **Sala:** nessun'altra sorgente sonora. Prima take: 10 s di silenzio (rumore di fondo).
-- **Tamburo:** pelle opposta smorzata (tamburo appoggiato su un asciugamano o mano leggera), come quando si accorda una pelle alla volta. Cassa senza cuscino durante le misure.
-- **Colpi:** medio-leggeri e costanti, a circa 0,7 s l'uno dall'altro. Per i tiranti, a 3–5 cm dal bordo davanti a ogni tirante; per la fondamentale, al centro.
+- **Interface:** 48 kHz, 24-bit. No processing: no EQ, compression or "air". Set the gain so the peaks sit around −12 dBFS and never clip. Phantom power only for condenser mics.
+- **Mic:** a dynamic mic if you have one, 3 to 5 cm above the head and 3 to 5 cm in from the rim, pointing at the head. Keep the same position for every take and note it.
+- **Room:** no other sound. Start the first take with 10 s of silence, which measures the background noise.
+- **Drum:** mute the other head (rest the drum on a towel, or a light hand on it), as when you tune one head at a time. Take the pillow out of the kick while you measure.
+- **Strikes:** medium-soft and even, about 0.7 s apart. For the fundamental, strike in the centre. For the lugs, strike 3 to 5 cm in from the rim, in front of each lug.
 
-## Take
+## Takes
 
-| Take | Tamburo | Pelle | Posizione | Colpi |
+Any of these helps; the first is the most useful.
+
+| Take | Drum | Head | Where | Strikes |
 |---|---|---|---|---|
-| T1 | tom 10" | battente | centro | 10 |
-| T2 | tom 10" | battente | ogni tirante, in senso orario (annota il n. 1) | 5 per tirante |
-| T3 | tom 10" | risonante | centro, poi ogni tirante | 10 + 5 per tirante |
-| T4 | cassa 18" | battente | centro | 10 |
-| T5 | cassa 18" | battente | ogni tirante | 5 per tirante |
-| T6 | tom 10" | battente | come T2, con un tirante allentato di 1/8 di giro (annota quale) | 5 per tirante |
-| T7 | tom 10" | entrambe libere | centro | 10 |
-| T8 | tom 10" | battente | centro: piano, medio, forte | 5 per forza |
+| T1 | a rack tom | batter | centre | 10 |
+| T2 | the same tom | batter | each lug, clockwise (note which one is lug 1) | 5 per lug |
+| T3 | the same tom | resonant | centre, then each lug | 10, then 5 per lug |
+| T4 | kick | batter | centre | 10 |
+| T5 | kick | batter | each lug | 5 per lug |
+| T6 | the rack tom | batter | as T2, with one lug loosened by 1/8 of a turn (note which) | 5 per lug |
+| T7 | the rack tom | both heads free | centre | 10 |
+| T8 | the rack tom | batter | centre: soft, medium, hard | 5 at each force |
 
-Nomi dei file: `AAAAMMGG_tamburo_pelle_posizione_take.wav`, es. `20261110_tom10_batt_lug3_t1.wav`. Note e tensioni in `recordings/README.md`.
+Name the files `YYYYMMDD_drum_head_position_take.wav`, for example `20261110_tom10_batter_lug3_t2.wav`, and write the drum sizes, the heads and anything you changed between takes in a short text file next to them.
 
-## Analisi
+## Analysis
 
-```
+```sh
 build/release/tools/analyze_wav recordings/<file>.wav --drum tom --csv recordings/<file>.csv
 build/release/tools/analyze_wav recordings/<file>.wav --drum tom --mode lugs --lugs 6 --strikes-per-lug 5
 ```
 
-`--drum` accetta `kick`, `snare`, `tom`, `floor`. Per ogni colpo stampa frequenza, nota, cent, confidenza, livello e i picchi più forti dello spettro; alla fine mediana e dispersione. In modalità tiranti stampa lo scarto di ogni tirante dalla media.
+`--drum` takes `kick`, `snare`, `tom` or `floor`. For every strike it prints the frequency, note, cents, confidence, level and the strongest peaks of the spectrum, then the median and the spread. In lug mode it prints each lug's offset from the mean.
 
-## Riferimento indipendente
+## Independent reference
 
-Sugli stessi file, leggi la frequenza del picco in Sonic Visualiser (spettro) o con un accordatore da telefono, e annota i valori in `recordings/reference.csv`.
+On the same files, read the frequency of the main peak with the spectrum view of [Sonic Visualiser](https://www.sonicvisualiser.org/), or with a phone tuner while you record, and write the values down next to the recordings (`reference.csv`, one line per file). Without a reference, a reading can't be called right or wrong.
