@@ -39,7 +39,7 @@ jobs:
           npm ci
           npm run build
           cp ../docs/images/social-preview.png dist/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ui/dist
 
