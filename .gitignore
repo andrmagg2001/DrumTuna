@@ -5,3 +5,41 @@ build/
 ui/node_modules/
 ui/dist/
 recordings/
+
+# Claude Code and AI tooling: local working context, never published
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+PRODUCT.md
+.impeccable/
+graphify-out/
+*.original.md
+
+# macOS
+._*
+.AppleDouble
+.LSOverride
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Build and tool output
+node_modules/
+CMakeUserPresets.json
+compile_commands.json
+Testing/
+*.dSYM/
+*.tsbuildinfo
+*.log
+*.trace
+
+# Signing material: certificates and keys never go in the repo
+*.p12
+*.cer
+*.certSigningRequest
+*.provisionprofile
+.env
