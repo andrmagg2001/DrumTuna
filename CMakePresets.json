@@ -15,14 +15,87 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/release",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "plugin-dev",
+      "displayName": "Plugin, Debug (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/plugin-dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DRUMTUNA_BUILD_PLUGIN": "ON",
+        "FETCHCONTENT_BASE_DIR": "${sourceDir}/.cache/deps"
+      }
+    },
+    {
+      "name": "plugin-release",
+      "displayName": "Plugin, Release, universal binary (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/plugin-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+        "DRUMTUNA_BUILD_PLUGIN": "ON",
+        "FETCHCONTENT_BASE_DIR": "${sourceDir}/.cache/deps"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "Engine and plugin with AddressSanitizer and UndefinedBehaviorSanitizer (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DRUMTUNA_BUILD_PLUGIN": "ON",
+        "DRUMTUNA_INSTALL_AFTER_BUILD": "OFF",
+        "FETCHCONTENT_BASE_DIR": "${sourceDir}/.cache/deps",
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_MODULE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "Engine with ThreadSanitizer (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/tsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
+      }
     }
   ],
   "buildPresets": [
     { "name": "dev", "configurePreset": "dev" },
-    { "name": "release", "configurePreset": "release" }
+    { "name": "release", "configurePreset": "release" },
+    { "name": "plugin-dev", "configurePreset": "plugin-dev" },
+    { "name": "plugin-release", "configurePreset": "plugin-release" },
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "tsan", "configurePreset": "tsan" }
   ],
   "testPresets": [
-    { "name": "dev", "configurePreset": "dev" },
-    { "name": "release", "configurePreset": "release" }
+    { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } },
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "plugin-dev", "configurePreset": "plugin-dev", "output": { "outputOnFailure": true } },
+    { "name": "plugin-release", "configurePreset": "plugin-release", "output": { "outputOnFailure": true } },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "halt_on_error=1:detect_stack_use_after_return=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan",
+      "output": { "outputOnFailure": true },
+      "environment": { "TSAN_OPTIONS": "halt_on_error=1" }
+    }
   ]
 }
