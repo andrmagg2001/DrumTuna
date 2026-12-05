@@ -30,7 +30,7 @@ jobs:
       NOTARIZING: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 != '' && secrets.NOTARY_API_KEY != '' }}
     steps:
       # The code of the tag itself, so the installer matches the source of that version.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG || github.ref }}
       - uses: actions/setup-node@v4
