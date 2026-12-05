@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>DrumTuna</title>
+  </head>
+  <body>
+    <div class="app" id="app" data-mode="strike">
+      <header class="bar">
+        <div class="bar-start">
+          <span class="wordmark">DrumTuna</span>
+          <div class="armed" aria-label="Drum being tuned">
+            <span class="tape" id="armed-slot">Tom 1</span>
+            <span class="caps armed-drum" id="armed-drum">Rack tom</span>
+          </div>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Mode" id="mode-switch">
+          <button type="button" role="radio" data-index="0" aria-checked="true">Strike</button>
+          <button type="button" role="radio" data-index="1" aria-checked="false">Lugs</button>
+        </div>
+        <div class="bar-end">
+          <span class="caps meter-label" aria-hidden="true">Input</span>
+          <div class="meter" id="meter" role="meter" aria-label="Input level" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60">
+            <span class="meter-fill" id="meter-fill"></span>
+            <span class="meter-threshold" id="meter-threshold"></span>
+          </div>
+          <button type="button" class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel"></button>
+        </div>
+      </header>
+
+      <main class="work">
+        <section class="readout" id="readout" aria-label="Reading">
+          <p class="status caps" id="status"></p>
+          <div class="headline">
+            <p class="note" id="note" data-empty="true"></p>
+            <div class="figures">
+              <span class="cents" id="cents"></span>
+              <span class="verdict" id="verdict"></span>
+              <span class="hz" id="hz"></span>
+            </div>
+            <div class="scale" id="scale"></div>
+          </div>
+          <div class="readout-foot">
+            <span class="count" id="count"></span>
+            <button type="button" class="text-button" id="reset-button"></button>
+          </div>
+          <p class="visually-hidden" id="announce" aria-live="polite"></p>
+        </section>
+
+        <section class="side" aria-label="Kit, lugs and settings">
+          <div class="panel" id="kit-panel">
+            <div class="panel-head">
+              <h2 class="caps">Kit</h2>
+              <div class="panel-tools">
+                <select class="select" id="scheme" aria-label="Interval between toms"></select>
+                <select class="select" id="reference" aria-label="Reference tom"></select>
+              </div>
+            </div>
+            <div class="map"><div class="map-area" id="kit-map"></div></div>
+            <div class="panel-foot">
+              <label class="check"><input type="checkbox" id="snap" /> Targets on notes</label>
+              <span class="spacer"></span>
+              <button type="button" class="text-button text-button--danger" id="clear-kit"></button>
+            </div>
+          </div>
+
+          <div class="panel" id="lugs-panel" hidden>
+            <div class="panel-head">
+              <h2 class="caps">Lugs</h2>
+              <div class="panel-tools" id="lug-tools"></div>
+            </div>
+            <div class="map"><div class="map-area ring-area" id="ring"></div></div>
+            <div class="panel-foot">
+              <span class="count" id="lug-hint"></span>
+              <span class="spacer"></span>
+              <button type="button" class="text-button text-button--danger" id="restart-lugs"></button>
+            </div>
+          </div>
+
+          <div class="panel" id="settings-panel" hidden>
+            <div class="panel-head">
+              <h2 class="caps">Settings</h2>
+              <button type="button" class="text-button text-button--primary" id="settings-done">Done</button>
+            </div>
+            <div class="settings-body" id="settings-body"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
