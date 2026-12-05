@@ -1,14 +1,20 @@
 name: Release
 
-# A version tag (v0.1.0) builds and tests the plugin, builds the installer and opens a draft
-# release with it. The installer is signed and notarized when the Developer ID secrets are set
-# (see CONTRIBUTING.md), and unsigned otherwise. Run it by hand to get the installer as an
-# artifact without a release.
+# A version tag (v0.1.0) builds and tests the plugin, builds the installer and attaches it to the
+# release of that tag: a new draft release, or the existing one if it was made on the website. Run it
+# by hand with a tag to (re)attach the installer to that release, or without one to get the installer
+# as an artifact only. The installer is signed and notarized when the Developer ID secrets are set
+# (see CONTRIBUTING.md), and unsigned otherwise.
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag whose release gets the installer, e.g. v0.1.0. Leave empty for an artifact only."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -19,10 +25,14 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 90
     env:
+      TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name || '') }}
       SIGNING: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 != '' && secrets.DEVELOPER_ID_INSTALLER_P12 != '' }}
       NOTARIZING: ${{ secrets.DEVELOPER_ID_APPLICATION_P12 != '' && secrets.NOTARY_API_KEY != '' }}
     steps:
+      # The code of the tag itself, so the installer matches the source of that version.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,8 +54,8 @@ jobs:
               exit 1
             fi
           done
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $version"
+          if [ -n "$TAG" ] && [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match version $version: the tag must be v$version"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -110,8 +120,8 @@ jobs:
             build/package/DrumTuna-*.pkg
             build/package/SHA256SUMS.txt
 
-      - name: Draft the release
-        if: github.ref_type == 'tag'
+      - name: Attach to the release
+        if: env.TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -138,10 +148,21 @@ jobs:
             echo
             echo "## Source"
             echo
-            echo "DrumTuna is free software under the GNU AGPL v3 or later. The source of this exact version is attached below and tagged \`$GITHUB_REF_NAME\`."
+            echo "DrumTuna is free software under the GNU AGPL v3 or later. The source of this exact version is attached below and tagged \`$TAG\`."
           } > "$notes"
-          gh release create "$GITHUB_REF_NAME" --draft --title "DrumTuna $VERSION" --notes-file "$notes" \
-            "build/package/DrumTuna-$VERSION.pkg" build/package/SHA256SUMS.txt
+          files=("build/package/DrumTuna-$VERSION.pkg" build/package/SHA256SUMS.txt)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+            # A release made on the website with no description gets the install notes too.
+            if [ -z "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body)" ]; then
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+            fi
+            echo "Installer attached to the existing release $TAG."
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "DrumTuna $VERSION" --notes-file "$notes" "${files[@]}"
+            echo "Draft release $TAG created: review it and publish it."
+          fi
 
       - name: Remove the keychain
         if: always() && env.SIGNING == 'true'

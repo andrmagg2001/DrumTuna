@@ -84,7 +84,7 @@ For maintainers.
 
 1. Set the version in `CMakeLists.txt` (`project(DrumTuna VERSION …)`), `engine/include/drumtuna/Version.h` and `ui/package.json`, and give its section in `CHANGELOG.md` a date.
 2. Commit, then tag and push the tag: `git tag -a v0.2.0 -m "DrumTuna 0.2.0"` and `git push origin v0.2.0`.
-3. The **Release** workflow checks that the tag matches the version, builds and tests the plugin, builds the installer and opens a draft release with the package, its SHA-256 and the changelog. Review the draft and publish it.
+3. The **Release** workflow checks that the tag matches the version, builds and tests the plugin from the tagged code, builds the installer and opens a draft release with the package, its SHA-256 and the changelog. Review the draft and publish it. If the release already exists (made on the website), the installer is attached to it instead. To attach it again, run the workflow by hand with the tag: `gh workflow run release.yml -f tag=v0.2.0`.
 
 The installer is signed and notarized when these repository secrets are set (Settings › Secrets and variables › Actions); without them it is built unsigned.
 
